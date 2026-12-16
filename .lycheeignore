@@ -14,3 +14,8 @@ https://itnext.io/
 
 # This gives error 410. Article is permanently moved to archive.
 https://dzone.com/articles/introducing-the-kubernetes-cluster-api-project-2
+
+# Kubernetes slack, it is CAPTCHA protected and requires registration but
+# usually it is just mentioned to direct people to the right place, no need
+# to link anything specific from this site.
+https://kubernetes.slack.com
