@@ -1,0 +1,1575 @@
+<!doctype html>
+<html class="no-js" lang="en">
+
+<head>
+    <script id="dpal" src="//www.redhat.com/ma/dpal.js" type="text/javascript"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/assets/css/styles.css">
+    <link rel="shortcut icon" type="image/png" href="/favicon.png">
+    <meta name="theme-color" content="#008585">
+    
+    <title>DHCP-less Provisioning with Redfish Virtual Media and Preprovisioning Images | Metal³ - Metal Kubed</title>
+    <!-- # Opengraph protocol properties: https://ogp.me/ -->
+    <meta name="author" content="Kashif Khan, Adam Rozman" >
+    <meta property="og:type" content="article" >
+    <meta name="twitter:card" content="summary">
+    <meta name="description" content="Metal3.io aims to build on baremetal host provisioning technologies to provide a Kubernetes native API for managing bare metal hosts via a provisioning stack that is also running on Kubernetes.">
+    <meta name="keywords" content="metal3, baremetal, ironic, networking, virtual media" >
+    <meta property="og:title" content="DHCP-less Provisioning with Redfish Virtual Media and Preprovisioning Images | Metal³ - Metal Kubed">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://metal3.io/blog/2026/10/14/dhcp-less-provisioning-with-virtual-media-and-preprovisioning-images.html" >
+    <meta property="og:image" content="https://metal3.io/assets/images/metal3logo.png">
+    <meta property="og:description" content="Metal3.io aims to build on baremetal host provisioning technologies to provide a Kubernetes native API for managing bare metal hosts via a provisioning stack that is also running on Kubernetes." >
+    <meta property="og:site_name" content="Metal³ - Metal Kubed" >
+    <meta property="og:article:author" content="Kashif Khan, Adam Rozman" >
+    <meta property="og:article:published_time" content="2026-10-14 00:00:00 +0000" >
+    <meta name="twitter:title" content="DHCP-less Provisioning with Redfish Virtual Media and Preprovisioning Images | Metal³ - Metal Kubed">
+    <meta name="twitter:description" content="Metal3.io aims to build on baremetal host provisioning technologies to provide a Kubernetes native API for managing bare metal hosts via a provisioning stack that is also running on Kubernetes.">
+
+    <link type="application/atom+xml" rel="alternate" href="https://metal3.io/feed.xml" title="Metal³ - Metal Kubed" />
+    <meta name="google-site-verification" content="HCdbGknTOCTKQVt7m-VxTG4BEYXxSqm-sDb-iklqrB0" />
+  <link href="https://fonts.googleapis.com/css?family=Nunito:200,400&display=swap" rel="stylesheet">
+  <script defer src="https://use.fontawesome.com/releases/v5.1.0/js/all.js" integrity="sha384-3LK/3kTpDE/Pkp8gTNp2gR/2gOiwQ6QaO7Td0zV76UFJVhqLl4Vl3KL1We6q6wR9" crossorigin="anonymous"></script>
+  <!-- Photoswipe.com gallery-->
+
+  <!-- Core CSS file -->
+  <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.3/photoswipe.min.css">
+
+  <!-- Skin CSS file (styling of UI - buttons, caption, etc.)
+      In the folder of skin CSS file there are also:
+      - .png and .svg icons sprite,
+      - preloader.gif (for browsers that do not support CSS animations) -->
+  <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.3/default-skin/default-skin.min.css">
+</head>
+<body>
+    <!--[if IE]>
+      <p class="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience and security.</p>
+    <![endif]-->
+
+<div class="mk-wrapper">
+    <section class="mk-masthead mk-masthead--sub">
+<header class="mk-main-header">
+    <a href="/" class="mk-main-header__brand">
+        <svg version="1.1" viewBox="0 0 557 540" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" fill-rule="evenodd">
+            <g transform="translate(-1)" fill-rule="nonzero">
+            <path d="m181.91 539.68h-0.7c-0.76 0-1.44-0.11-2-0.17h-0.14l-1.62-0.2c-15.204-1.867-29.364-8.7129-40.27-19.47l-1.07-1.06-49.46-61.26-73.34-90.59-0.5-0.72c-2.8927-4.0899-5.2989-8.503-7.17-13.15-1.0257-2.532-1.8875-5.1274-2.58-7.77v-0.11c-0.22-0.85-0.43-1.69-0.62-2.56v-0.14c-0.8042-3.5966-1.2861-7.2578-1.44-10.94v-0.47-0.48c-0.067687-4.136 0.26722-8.2688 1-12.34l0.11-0.61 14.51-63.64 28.72-126c4.0017-17.442 15.802-32.074 32-39.68l178.2-85.93 3.34-0.67c5.6926-1.1418 11.484-1.7201 17.29-1.7201h2.83 0.57c8.4518-0.016309 16.808 1.7879 24.5 5.2901l0.47 0.22 175.82 84.2 0.48 0.25c7.1101 3.7526 13.491 8.7481 18.84 14.75 2.7886 3.1018 5.2639 6.4715 7.39 10.06l0.17 0.29c2.1776 3.7964 3.9314 7.8205 5.23 12l0.3 1 44.23 190.25 0.17 1.42c2.0399 16.443-2.1677 33.052-11.79 46.54l-0.48 0.68-121.46 150.24c-7.2792 9.604-17.475 16.59-29.06 19.91-0.93 0.27-1.87 0.52-2.81 0.75l-0.3 0.07c-5.0328 1.1701-10.183 1.76-15.35 1.76h-194.01z" fill="#fff"/>
+            <path d="m492 131.65c-0.75221-2.3458-1.7582-4.6025-3-6.73-1.2507-2.1148-2.7114-4.0982-4.36-5.92-3.3032-3.7145-7.2456-6.8067-11.64-9.13l-179.82-86c-4.3569-1.9816-9.0938-2.9883-13.88-2.95h-0.77c-4.9428-0.19294-9.8909 0.20318-14.74 1.18l-179.72 86.6c-8.9642 4.1124-15.498 12.17-17.67 21.79l-3.69 16.16 216.29 117.67 0.34-0.18 217.22-112.72-4.56-19.77z" fill="#00E0C1"/>
+            <path d="m279 264.32l-216.29-117.67-25.77 113.1-14.73 64.63c-0.44744 2.4671-0.64178 4.9734-0.58 7.48v0.29c0.072639 2.1493 0.33702 4.2878 0.79 6.39 0.12 0.56 0.26 1.1 0.4 1.65 0.41228 1.5719 0.92671 3.1151 1.54 4.62 1.1152 2.7748 2.5517 5.4095 4.28 7.85l23.69 29.27 51 63 49.67 61.55c6.7982 6.7311 15.643 11.009 25.14 12.16 0.67 0 1.31 0.18 2 0.21h99.17v-254.34l-0.31-0.19z" fill="#00EEC4"/>
+            <path d="m536.75 324.38l-40.19-173-217.23 112.76v254.71h98.82c3.2616 0.017 6.5139-0.34884 9.69-1.0906 0.62-0.15 1.23-0.31 1.84-0.49 6.2438-1.7629 11.72-5.5604 15.56-10.79l66.09-81.75 31.31-38.73 26.94-33.33c5.8432-8.2018 8.4013-18.295 7.17-28.29z" fill="#00D1BD"/>
+            <path d="m120.94 369l137 75.89c1.3702 0.76284 3.0421 0.74251 4.3933-0.05344s2.1796-2.2483 2.1767-3.8166v-161.02c0-5.718-3.1489-10.971-8.19-13.67l-1.64-0.87-134.68-71.99c-0.8041-0.43178-1.7757-0.41032-2.56 0.056543-0.78426 0.46687-1.2663 1.3108-1.27 2.2235l-0.94 163.17c0.02 3.63 2.77 8.44 5.71 10.08z" fill="#fff"/>
+            <path d="m282.61 103.85c-4.0372-0.033083-8.0333 0.81323-11.71 2.481l-134.2 60.47c-0.91184 0.40637-1.512 1.2973-1.5476 2.295-0.032512 0.99771 0.50554 1.9274 1.3876 2.395l135.72 72.51c0.15 0.09 0.31 0.16 0.47 0.24l0.59 0.29 0.26 0.11 0.8 0.34h0.09c4.9879 1.8704 10.539 1.5061 15.24-1l139.14-73.94c1.1079-0.5822 1.7814-1.7504 1.7328-3.0009-0.054039-1.2505-0.82096-2.3596-1.9728-2.8491l-135.06-58.05c-3.4545-1.4945-7.1761-2.2735-10.94-2.291z" fill="#fff"/>
+            <path d="m442.82 192.61c-1.08-0.49333-2.4133-0.29667-4 0.59l-24.52 13.54c-3.6117 1.9922-6.3845 5.2194-7.81 9.09l-37.49 87.55-37.31-46.2c-1.59-2.29-4.2-2.45-7.81-0.45l-24.51 13.54c-1.6358 0.9266-3.0116 2.2508-4 3.85-1.0039 1.4454-1.5667 3.151-1.62 4.91v166.83c0 1.59 0.55 2.59 1.63 3s2.42 0.19 4-0.69l27.34-15.1c1.6143-0.90735 2.9864-2.1902 4-3.74 1.0178-1.3976 1.5863-3.0717 1.63-4.8v-105l23.21 30.12c2.1667 2.1267 4.6967 2.3933 7.59 0.8l11.67-6.45c3.18-1.7467 5.71-4.8067 7.59-9.18l23.43-55.9 0.25 97.1 0.17 8.31c-0.10795 1.217 0.57186 2.3675 1.69 2.86 1.2747 0.44018 2.6836 0.23517 3.78-0.55l27.27-15.83c1.5869-0.9387 2.9245-2.2455 3.9-3.81 0.9881-1.4207 1.5184-3.1095 1.5212-4.84v-166.43c0.028815-1.6-0.51118-2.64-1.6012-3.12z" fill="#fff"/>
+            </g>
+          </g>
+        </svg>
+      </a>
+      <div role="navigation" class="mk-main-header__nav-wrapper">
+        <button class="mk-main-header__toggle" id="toggle" aria-controls="main_nav" aria-expanded="false" aria-label="navigation toggle" >
+          <svg version="1.1" viewBox="0 0 512 448" xmlns="http://www.w3.org/2000/svg">
+          <g>
+          <path d="m296 0h192c13.255 0 24 10.745 24 24v160c0 13.255-10.745 24-24 24h-192c-13.255 0-24-10.745-24-24v-160c0-13.255 10.745-24 24-24zm-80 0h-192c-13.255 0-24 10.745-24 24v160c0 13.255 10.745 24 24 24h192c13.255 0 24-10.745 24-24v-160c0-13.255-10.745-24-24-24zm-216 264v160c0 13.255 10.745 24 24 24h192c13.255 0 24-10.745 24-24v-160c0-13.255-10.745-24-24-24h-192c-13.255 0-24 10.745-24 24zm296 184h192c13.255 0 24-10.745 24-24v-160c0-13.255-10.745-24-24-24h-192c-13.255 0-24 10.745-24 24v160c0 13.255 10.745 24 24 24z"/>
+          </g>
+          </svg>
+          <span class="mk-main-header__toggle-text">menu</span>
+        </button>
+        </div>
+        <ul id="main_nav" class="mk-main-nav">
+          <li ><a class="mk-main-nav__item" href="/blog/index.html">Blog</a></li>
+          <li ><a class="mk-main-nav__item" href="/community-resources.html">Community Resources</a></li>
+          <li ><a class="mk-main-nav__item" href="https://book.metal3.io">Documentation</a></li>
+          <li ><a class="mk-main-nav__item" href="/contribute.html">Contribute</a></li>
+          <li ><a class="mk-main-nav__item" href="/faqs.html">FAQs</a></li>
+          <li  id="mk-main-nav__search">
+            <form action="/search.html" method="get" autocomplete="off" class="mk-search-form">
+              <div class="autocomplete" style="width:150px;">
+                <input type="text" id="search-input" class="docs-search--input" placeholder="Search Term" name="query">
+              </div>
+              <button type="submit" id = "search-button" class = "search-button" disabled = 'true' >
+                <img src="/assets/images/search.png" style="height: 20px;" alt="">
+              </button>
+                <div id="mode-toggle">
+                  <img src="/assets/images/moon-outline.png" id="mode-icon" style="height: 20px; margin-left: 10px;"/>
+                </div>
+            </form>
+          </li>
+
+        </ul>
+  </header>
+  
+<script>
+function autocomplete(inp, arr) {
+  /*the autocomplete function takes two arguments,
+  the text field element and an array of possible autocompleted values:*/
+  var currentFocus;
+  /*execute a function when someone writes in the text field:*/
+  inp.addEventListener("input", function(e) {
+      var a, b, i, val = this.value;
+      /*close any already open lists of autocompleted values*/
+      closeAllLists();
+      if (!val) { return false;}
+      currentFocus = -1;
+      /*create a DIV element that will contain the items (values):*/
+      a = document.createElement("DIV");
+      a.setAttribute("id", this.id + "autocomplete-list");
+      a.setAttribute("class", "autocomplete-items");
+      /*append the DIV element as a child of the autocomplete container:*/
+      this.parentNode.appendChild(a);
+      /*for each item in the array...*/
+      for (i = 0; i < arr.length; i++) {
+        /*check if the item starts with the same letters as the text field value:*/
+        if (arr[i].substr(0, val.length).toUpperCase() == val.toUpperCase()) {
+          /*create a DIV element for each matching element:*/
+          b = document.createElement("DIV");
+          /*make the matching letters bold:*/
+          b.innerHTML = "<strong>" + arr[i].substr(0, val.length) + "</strong>";
+          b.innerHTML += arr[i].substr(val.length);
+          /*insert a input field that will hold the current array item's value:*/
+          b.innerHTML += "<input type='hidden' value='" + arr[i] + "'>";
+          /*execute a function when someone clicks on the item value (DIV element):*/
+              b.addEventListener("click", function(e) {
+              /*insert the value for the autocomplete text field:*/
+              inp.value = this.getElementsByTagName("input")[0].value;
+              /*close the list of autocompleted values,
+              (or any other open lists of autocompleted values:*/
+              closeAllLists();
+          });
+          a.appendChild(b);
+        }
+      }
+  });
+  /*execute a function presses a key on the keyboard:*/
+  inp.addEventListener("keydown", function(e) {
+      document.getElementById("search-button").disabled= undefined;
+      var x = document.getElementById(this.id + "autocomplete-list");
+      if (x) x = x.getElementsByTagName("div");
+      if (e.keyCode == 40) {
+        /*If the arrow DOWN key is pressed,
+        increase the currentFocus variable:*/
+        currentFocus++;
+        /*and and make the current item more visible:*/
+        addActive(x);
+      } else if (e.keyCode == 38) { //up
+        /*If the arrow UP key is pressed,
+        decrease the currentFocus variable:*/
+        currentFocus--;
+        /*and and make the current item more visible:*/
+        addActive(x);
+      } else if (e.keyCode == 13) {
+        /*If the ENTER key is pressed, prevent the form from being submitted,*/
+        if (currentFocus > -1) {
+          /*and simulate a click on the "active" item:*/
+          if (x) {
+            x[currentFocus].click();
+            e.preventDefault();
+          }
+        }
+        if (document.getElementById("search-input").value == "") {
+          e.preventDefault();
+        }
+      }
+  });
+  function addActive(x) {
+    /*a function to classify an item as "active":*/
+    if (!x) return false;
+    /*start by removing the "active" class on all items:*/
+    removeActive(x);
+    if (currentFocus >= x.length) currentFocus = 0;
+    if (currentFocus < 0) currentFocus = (x.length - 1);
+    /*add class "autocomplete-active":*/
+    x[currentFocus].classList.add("autocomplete-active");
+  }
+  function removeActive(x) {
+    /*a function to remove the "active" class from all autocomplete items:*/
+    for (var i = 0; i < x.length; i++) {
+      x[i].classList.remove("autocomplete-active");
+    }
+  }
+  function closeAllLists(elmnt) {
+    /*close all autocomplete lists in the document,
+    except the one passed as an argument:*/
+    var x = document.getElementsByClassName("autocomplete-items");
+    for (var i = 0; i < x.length; i++) {
+      if (elmnt != x[i] && elmnt != inp) {
+      x[i].parentNode.removeChild(x[i]);
+    }
+  }
+}
+/*execute a function when someone clicks in the document:*/
+document.addEventListener("click", function (e) {
+    closeAllLists(e.target);
+});
+}
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function(){
+  let iconMode = document.getElementById("mode-icon")
+  let toggleMode = document.getElementById("mode-toggle")
+  let cncfImage = document.getElementById("cncf-image")
+let isToggled = localStorage.getItem("currentMode") === "true";
+updateMode();
+toggleMode.addEventListener("click", () => {
+  isToggled = !isToggled;
+  localStorage.setItem("currentMode", isToggled);
+  updateMode();
+});
+function updateMode() {
+  let mastHead = document.querySelector(".mk-masthead");
+  let h1 = document.querySelectorAll("h1")
+  let h2 = document.querySelectorAll("h2")
+  let h3 = document.querySelectorAll("h3")
+  let li = document.querySelectorAll("li")
+  let sections = document.querySelectorAll(".mk-main__section")
+  let body = document.querySelector("body")
+  let whyCards = document.querySelectorAll(".mk-why-baremetal__card")
+  let featureCards = document.querySelectorAll(".mk-features__card")
+  let blogCards = document.querySelectorAll(".mk-blog-meta__card")
+  let questions = document.querySelectorAll(".mk-faqs__question")
+  let subHeadings = document.querySelectorAll(".mk-sub-heading")
+  let p = document.querySelectorAll("p")
+  if (isToggled) {
+
+    iconMode.src = "/assets/images/moon-outline.png";
+    cncfImage.src = "/assets/images/cncf-white.svg";
+    mastHead.style.backgroundColor = "var(--mk--BackgroundColor--500)";
+    body.style.backgroundColor = "var(--mk--BackgroundColor--500)";
+    body.style.color = "var(--mk--Color--200)";
+    h1.forEach((eachH1)=>{
+      eachH1.style.color = "var(--mk--Color--200)"
+    })
+    h2.forEach((eachH2)=>{
+      eachH2.style.color = "var(--mk--Color--200)"
+    })
+    h3.forEach((eachH3)=>{
+      eachH3.style.color = "var(--mk--Color--200)"
+    })
+    li.forEach((eachLi)=>{
+      eachLi.style.color = "var(--mk--Color--200)"
+    })
+    sections.forEach((section)=>{
+      section.style.backgroundColor = "var(--mk--BackgroundColor--500)";
+    })
+    p.forEach((eachP)=>{
+      eachP.style.color = "var(--mk--Color--200)"
+    })
+    whyCards.forEach((whyCard)=>{
+    whyCard.querySelector("h3").style.color = "var(--mk--BackgroundColor--150)"
+      whyCard.style.backgroundColor = "var(--mk--BackgroundColor--175)"
+    })
+    featureCards.forEach((card)=>{
+      card.style.backgroundColor = "var(--mk--BackgroundColor--175)"
+      card.querySelectorAll("a").forEach((a)=>{
+        a.style.color = "var(--mk--color-brand--100)"
+      })
+    })
+    blogCards.forEach((blogCard)=>{
+      blogCard.style.backgroundColor = "var(--mk--color-brand--400)";
+    })
+    questions.forEach((question)=>{
+      question.style.color = "var(--mk--Color--200)"
+    })
+    subHeadings.forEach((subHeading)=>{
+      subHeading.style.color = "var(--mk--Color--500)"
+    })
+  } else {
+    iconMode.src = "/assets/images/moon.png";
+    cncfImage.src = "/assets/images/cncf-color.svg";
+    mastHead.style.backgroundColor = "";
+    body.style.backgroundColor = "";
+    body.style.color = "var(--mk--Color--400)";
+
+
+    h1.forEach((eachH1)=>{
+      eachH1.style.color = ""
+    })
+    h2.forEach((eachH2)=>{
+      eachH2.style.color = ""
+    })
+    h3.forEach((eachH3)=>{
+      eachH3.style.color = ""
+    })
+    sections.forEach((section)=>{
+      section.style.backgroundColor = "var(--mk--BackgroundColor--250)";
+    })
+    li.forEach((eachLi)=>{
+      eachLi.style.color = ""
+    })
+    p.forEach((eachP)=>{
+      eachP.style.color = ""
+    })
+    whyCards.forEach((whyCard)=>{
+      whyCard.querySelector("h3").style.color = ""
+      whyCard.style.backgroundColor = "white"
+    })
+    featureCards.forEach((card)=>{
+      card.style.backgroundColor = ""
+      card.querySelectorAll("a").forEach((a)=>{
+        a.style.color = ""
+      })
+    })
+    blogCards.forEach((blogCard)=>{
+      blogCard.style.backgroundColor = ""
+    })
+    questions.forEach((question)=>{
+      question.style.color = ""
+    })
+    subHeadings.forEach((subHeading)=>{
+      subHeading.style.color = "var(--mk--Color--500)"
+    })
+
+
+  }
+}
+})
+</script>
+<script>
+var mykeywords = ["hybrid", "cloud", "metal3", "baremetal", "stack", "edge", "openstack", "ironic", "openshift", "kubernetes", "OpenStack", "operator", "summit", "kubecon", "shiftdev", "metal3-dev-env", "documentation", "development", "talk", "conference", "meetup", "cluster API", "provider", "raw image", "image streaming", "IPAM", "ip address manager", "Pivoting", "Move", "scaling", "cncf", "community", "announcement", "IPA", "OCI", "deployment", "bare metal", "prow", "cluster-api", "capm3", "ipam", "bmo", "release", "networking", "virtual media", "cloud-native", ]
+autocomplete(document.getElementById("search-input"), mykeywords);
+</script>
+<script src="/assets/js/clipboard.min.js"></script>
+<!-- Photoswipe -->
+<!-- Core JS file -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.3/photoswipe.min.js"></script>
+<!-- UI JS file -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.3/photoswipe-ui-default.min.js"></script>
+
+<div class="mk-masthead__content--sub">
+        <h1 class="mk-masthead__content--sub__title">Blog</h1>
+        <p class="mk-masthead__content--sub__text">Read about the newest updates in the community.</p>
+</div>
+</section>
+<main class="mk-main mk-blog">
+            <article class="mk-main__section mk-main__content mk-main__section__content">
+                    <h1 class="mk-heading--lg mk-heading mk-m-border mk-blog__post__title">DHCP-less Provisioning with Redfish Virtual Media and Preprovisioning Images</h1>
+                    <time datetime="1999-12-23" class="mk-blog-meta__timestamp mk-blog-meta__item mk-blog-meta__timestamp--light">Wednesday, 14/10/2026</time>
+                    <div class="mk-blog-meta__item mk-blog-meta__author">By Kashif Khan, Adam Rozman</div>
+                    <div class="mk-blog-meta__categories">
+                                
+                                <a class="mk-blog-meta__item mk-blog-meta__category" href="/blog/categories.html#metal3">
+                                  metal3
+                                </a>
+                              
+                                <a class="mk-blog-meta__item mk-blog-meta__category" href="/blog/categories.html#baremetal">
+                                  baremetal
+                                </a>
+                              
+                                <a class="mk-blog-meta__item mk-blog-meta__category" href="/blog/categories.html#ironic">
+                                  ironic
+                                </a>
+                              
+                                <a class="mk-blog-meta__item mk-blog-meta__category" href="/blog/categories.html#networking">
+                                  networking
+                                </a>
+                              
+                                <a class="mk-blog-meta__item mk-blog-meta__category" href="/blog/categories.html#virtual-media">
+                                  virtual-media
+                                </a>
+                              
+                </div>
+
+<div class="mk-share-buttons">
+
+           <!-- <a class="mk-share-buttons__item" href="https://www.facebook.com/sharer/sharer.php?u=https://metal3.io/blog/2026/10/14/dhcp-less-provisioning-with-virtual-media-and-preprovisioning-images.html"
+            onclick="window.open(this.href, 'pop-up', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;"
+            title="Share on Facebook" >
+            <?xml version="1.0" encoding="UTF-8"?>
+<svg enable-background="new 0 0 1024 1024" version="1.1" viewBox="0 0 1024 1024" xml:space="preserve" xmlns="http://www.w3.org/2000/svg">
+	<path d="M1024,512C1024,229.2,794.8,0,512,0S0,229.2,0,512c0,255.6,187.2,467.4,432,505.8V660H302V512h130V399.2   C432,270.9,508.4,200,625.4,200c56,0,114.6,10,114.6,10v126h-64.6c-63.6,0-83.4,39.5-83.4,80v96h142l-22.7,148H592v357.8   C836.8,979.4,1024,767.6,1024,512z"/>
+	<path class="st0" d="M711.3,660L734,512H592v-96c0-40.5,19.8-80,83.4-80H740V210c0,0-58.6-10-114.6-10   c-117,0-193.4,70.9-193.4,199.2V512H302v148h130v357.8c26.1,4.1,52.8,6.2,80,6.2s53.9-2.1,80-6.2V660H711.3z"/>
+</svg>Share on Facebook</a> -->
+
+
+        <a class="mk-share-buttons__item" href="https://twitter.com/intent/tweet?text=DHCP-less Provisioning with Redfish Virtual Media and Preprovisioning Images&url=https://metal3.io/blog/2026/10/14/dhcp-less-provisioning-with-virtual-media-and-preprovisioning-images.html"
+        onclick="window.open(this.href, 'pop-up', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;"
+        title="Share on Twitter" >
+        <?xml version="1.0" encoding="UTF-8"?>
+<svg enable-background="new 0 0 250 203.1" version="1.1" viewBox="0 0 250 203.1" xml:space="preserve" xmlns="http://www.w3.org/2000/svg">
+<path class="st1" d="m78.6 203.1c94.3 0 145.9-78.2 145.9-145.9 0-2.2 0-4.4-0.1-6.6 10-7.3 18.7-16.3 25.6-26.5-9.4 4.1-19.3 6.9-29.5 8.1 10.7-6.4 18.7-16.5 22.5-28.4-10.1 6-21.1 10.2-32.6 12.4-19.4-20.7-51.9-21.7-72.6-2.2-13.3 12.5-19 31.2-14.8 49-41.1-2.1-79.6-21.6-105.6-53.6-13.6 23.4-6.7 53.4 15.9 68.4-8.2-0.2-16.1-2.4-23.3-6.4v0.6c0 24.4 17.2 45.4 41.2 50.3-7.6 2.1-15.5 2.4-23.2 0.9 6.7 20.9 26 35.2 47.9 35.6-18.2 14.3-40.6 22-63.7 22-4.1 0-8.2-0.3-12.2-0.7 23.5 15.1 50.7 23 78.6 23"/>
+</svg> Share on Twitter
+    </a>
+</div>
+        <h2 id="dhcp-common-but-not-a-given">DHCP: Common, but Not a Given</h2>
+
+<p>DHCP and an untagged provisioning network are not available in every
+environment, yet the default Metal3 provisioning flow depends on both.</p>
+
+<p>Metal3 deployments usually run a dnsmasq instance that, among other things,
+acts as a DHCP server. For a lot of users the default path is: “connect the
+machines to a provisioning network, let Ironic hand out an address over DHCP,
+boot the provisioning agent ramdisk (usually the Ironic Python Agent, IPA) over
+iPXE”. But DHCP is not
+always available. In certain operational environments DHCP is simply blocked,
+some environments cannot dedicate an untagged provisioning VLAN, and some
+operators prefer static addressing for predictability and auditability. There
+are also edge computing use cases where the Ironic pod is in a different
+L2 network and Ironic only has a route to specific baseboard management
+controller (BMC) addresses via
+TCP/IP and nothing more.</p>
+
+<p>Metal3 supports a <em>DHCP-less</em> provisioning flow built on the
+<strong>Redfish virtual media</strong> boot method and can be supplemented with other
+features like <strong>preprovisioning network data injection</strong> and
+<strong><code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> (PPI)</strong> customization. This post covers why DHCP is
+normally needed, how virtual media removes that requirement, what is in the
+shared image
+versus configured per host, and how to configure a <code class="language-plaintext highlighter-rouge">BareMetalHost</code> (BMH) to use
+all of it, with a step-by-step walkthrough at the end.</p>
+
+<p>Ironic distinguishes two ways of booting the ramdisk, called
+<a href="https://docs.openstack.org/ironic/latest/admin/inspection/managed.html"><em>managed</em> and <em>unmanaged</em></a>. With managed boot, Ironic
+itself configures the boot device, boot mode and power state of the host. With
+unmanaged boot, the boot configuration (DHCP options, iPXE scripts) is provided
+by infrastructure outside Ironic, and the host is simply set to boot from the
+network. Virtual media and DHCP-less booting only work with managed boot, so
+this article only covers the <strong>managed</strong> concept.</p>
+
+<h2 id="why-dhcp-is-normally-required">Why DHCP is normally required</h2>
+
+<p>To see what we are removing, recall what happens in a standard “managed” Metal3
+deployment. Provisioning is performed by a <em>preprovisioning image</em>, IPA,
+a Linux ramdisk that runs in memory on the target
+host and talks back to Ironic. Before IPA can do anything, the host has to:</p>
+
+<ol>
+  <li>Boot the IPA kernel and initramfs, and</li>
+  <li>Obtain an IP address and a route so the agent can reach the Ironic API.</li>
+</ol>
+
+<p>With network boot (PXE/iPXE), both steps depend on DHCP. The firmware
+broadcasts a DHCP request with PXE-specific options, and the DHCP server
+replies with the location of the server that hosts the
+bootable media. The embedded PXE firmware then fetches the iPXE binary over
+TFTP or HTTP and chainloads it, and in most cases iPXE then downloads the IPA.
+Once IPA is running it again relies on
+DHCP to configure its network interface. This is why network boot requires a
+<em>provisioning network</em>: an isolated L2 segment, usually an untagged VLAN, where
+Ironic can safely run a DHCP server.</p>
+
+<p>That model is simple and reliable, but it has constraints:</p>
+
+<ul>
+  <li>A DHCP server must run on the provisioning network.</li>
+  <li>The host must reach Ironic over a network that carries the (i)PXE and DHCP
+broadcast traffic. DHCP relays can forward DHCP messages across routers, but
+they do not help with the TFTP and boot parts of the PXE flow, and they add
+infrastructure to run and maintain, so in practice the provisioning network
+ends up being an isolated L2 segment, which limits how the network can be
+segmented.</li>
+  <li>NIC bonding, tagged VLANs, and static addressing are difficult or impossible
+during the provisioning phase.</li>
+  <li>In the provisioning L2 network, extra caution has to be exercised so that
+either only Ironic’s dnsmasq-based DHCP is running, or all the DHCP servers
+in the specific L2 network are configured not to interfere with each
+other.</li>
+</ul>
+
+<h2 id="how-virtual-media-removes-the-dhcp-requirement">How virtual media removes the DHCP requirement</h2>
+
+<p>Redfish (DMTF DSP0266) is an HTTP and JSON-based protocol for out-of-band
+hardware management. The Redfish protocol is standardized by the Distributed
+Management Task Force (DMTF) consortium. DMTF does not provide a specific
+Redfish client and server implementation. BMC vendors implement their own
+server software and embed it
+into the BMC firmware. Redfish clients can come from different sources.
+Sometimes hardware vendors wrap them into their proprietary management tools,
+but there exist many different open-source client implementations for many
+different languages. To learn more about what open-source software uses
+Redfish technologies, see the
+<a href="https://www.dmtf.org/standards/redfish">DMTF Redfish page</a>.</p>
+
+<p>One of Redfish’s features is support for <em>virtual media</em>-based booting.
+As part of the virtual media boot process, the standard allows describing an
+ISO 9660 image or other bootable media that the BMC can present to the host as
+a virtual disk. Redfish itself only communicates the location of the image. The
+BMC then downloads it, and the transfer could be conducted via a multitude of
+TCP/IP-based high-level protocols such as HTTP, HTTPS, NFS, CIFS, FTP, SFTP,
+TFTP and SCP. The Redfish protocol also provides functionality that allows the
+user to configure and initiate the booting of the attached image.</p>
+
+<p>In the Redfish API request, the image specification can contain a field called
+<code class="language-plaintext highlighter-rouge">TransferProtocolType</code> that governs which of the above-mentioned protocols is
+used by the BMC to acquire the image.</p>
+
+<p>Ironic itself supports a wider selection of transfer protocols, while out of
+the box Metal3 users are limited to using either HTTP or HTTPS. The transfer
+protocol is handled by the provisioner, which is usually Ironic, so Metal3
+users don’t need to configure it actively anywhere.</p>
+
+<p>Now let’s dive into the main question: how do Redfish and its
+<strong>virtual media</strong> feature remove the L2 and DHCP requirements from the
+image transfer process?</p>
+
+<p>Instead of making the fundamentally L2-based (i)PXE protocol handle the
+image transfer, Ironic POSTs the URL of the ISO image to the
+<code class="language-plaintext highlighter-rouge">VirtualMedia.InsertMedia</code> action of the BMC’s Redfish API, for example
+<code class="language-plaintext highlighter-rouge">/redfish/v1/Managers/{id}/VirtualMedia/{id}/Actions/VirtualMedia.InsertMedia</code>.
+Depending on the vendor, the virtual media resource can also be located under
+<code class="language-plaintext highlighter-rouge">/redfish/v1/Systems/{id}</code> instead of <code class="language-plaintext highlighter-rouge">/redfish/v1/Managers/{id}</code>. Whenever the
+BMC is asked to execute a virtual media boot, the BMC will look up the URL set
+by the previously mentioned POST action and the BMC will handle the download
+and mounting process based on the transfer protocol.</p>
+
+<p>Initially, the request sent by Ironic (via the <a href="https://opendev.org/openstack/sushy">Sushy</a> Redfish library)
+only specifies the image URL:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"Image"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://host/path/image.iso"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>The other fields of the request are optional, and they are only added when
+needed. If the BMC rejects the first request because it requires one of the
+optional fields, the request is retried with the missing field added. A
+request with all the transfer-related fields that Ironic may send looks like
+this:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"Image"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://host/path/image.iso"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"Inserted"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"WriteProtected"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"TransferMethod"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Stream"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"TransferProtocolType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"HTTPS"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">TransferProtocolType</code> is derived from the scheme of the image URL (<code class="language-plaintext highlighter-rouge">HTTP</code> or
+<code class="language-plaintext highlighter-rouge">HTTPS</code>) when the BMC requires it, unless the protocol was explicitly
+configured in Ironic, in which case it is sent in the first request.</li>
+  <li><code class="language-plaintext highlighter-rouge">TransferMethod</code> is set to <code class="language-plaintext highlighter-rouge">Stream</code> when the BMC requires it.</li>
+  <li><code class="language-plaintext highlighter-rouge">Inserted</code> and <code class="language-plaintext highlighter-rouge">WriteProtected</code> default to <code class="language-plaintext highlighter-rouge">true</code> in the Redfish schema, so
+they are left out of the POST request, because some BMCs reject the request
+when these fields are present.</li>
+</ul>
+
+<p>Some BMCs don’t implement the <code class="language-plaintext highlighter-rouge">VirtualMedia.InsertMedia</code> action. In that case
+Ironic falls back to sending a PATCH request directly to the virtual media
+resource, for example <code class="language-plaintext highlighter-rouge">/redfish/v1/Managers/{id}/VirtualMedia/{id}</code>. The PATCH
+request always contains <code class="language-plaintext highlighter-rouge">Inserted</code> and <code class="language-plaintext highlighter-rouge">WriteProtected</code> explicitly, because
+some BMCs that use PATCH won’t attach the virtual media without them.</p>
+
+<p>Because the boot image is delivered <em>out of band</em> through the BMC via protocols
+that do not rely on L2 connectivity (such as HTTP and HTTPS, which run on top
+of routable IP networks), it is possible to boot hardware over L3 networks,
+with no DHCP at all. Here L2 and L3 refer to the data link and network layers of
+the OSI model. In practice this means that the BMC and the host only need IP
+routing to the server that hosts the image, and no shared broadcast domain.</p>
+
+<p>To use virtual media, the user’s hardware needs a BMC that supports the Redfish
+virtual media feature, and in Metal3 the user has to select the virtual media
+boot method through the BMC address scheme of the <code class="language-plaintext highlighter-rouge">BareMetalHost</code>.
+The most common formats are:</p>
+
+<!-- markdownlint-disable MD013 -->
+
+<table>
+  <thead>
+    <tr>
+      <th>Vendor</th>
+      <th>BMC address format</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Generic Redfish</td>
+      <td><code class="language-plaintext highlighter-rouge">redfish-virtualmedia://&lt;host&gt;:&lt;port&gt;/&lt;systemID&gt;</code></td>
+      <td><strong>Must not</strong> be used for Dell machines.</td>
+    </tr>
+    <tr>
+      <td>Dell iDRAC</td>
+      <td><code class="language-plaintext highlighter-rouge">idrac-virtualmedia://&lt;host&gt;:&lt;port&gt;/&lt;systemID&gt;</code></td>
+      <td>Use this variant for Dell hardware.</td>
+    </tr>
+    <tr>
+      <td>HPE iLO 5+</td>
+      <td><code class="language-plaintext highlighter-rouge">redfish-virtualmedia://&lt;host&gt;:&lt;port&gt;/&lt;systemID&gt;</code></td>
+      <td>Requires recent iLO firmware.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- markdownlint-enable MD013 -->
+
+<p>The <code class="language-plaintext highlighter-rouge">&lt;systemID&gt;</code> is the Redfish path to the particular server, since one Redfish
+endpoint can manage several systems. For Dell machines it usually looks like
+<code class="language-plaintext highlighter-rouge">/redfish/v1/Systems/System.Embedded.1</code>, while other vendors often use
+<code class="language-plaintext highlighter-rouge">/redfish/v1/Systems/1</code>. The correct value can be found in the hardware
+documentation. The carrier protocol can also be pinned with a <code class="language-plaintext highlighter-rouge">+http</code> or
+<code class="language-plaintext highlighter-rouge">+https</code> suffix, for example <code class="language-plaintext highlighter-rouge">redfish-virtualmedia+https://...</code>; HTTPS is used
+by default.</p>
+
+<p>Note that adding the http(s) protocol identifier will only affect whether the
+provisioner (usually Ironic) will talk to the BMC via http or https, the
+protocol used for virtual media transfer is not affected by this BMH spec field.</p>
+
+<p>Note that virtual media is an optional Redfish feature, and on some hardware it
+requires an additional license. Check the
+<a href="https://book.metal3.io/bmo/supported_hardware">supported hardware</a> documentation before relying on this
+approach.</p>
+
+<h2 id="configuring-the-ramdisk-network-with-preprovisioning-network-data">Configuring the ramdisk network with preprovisioning network data</h2>
+
+<p>Booting the ramdisk without DHCP is only half the problem. Once IPA is running,
+it still needs a working network configuration to reach Ironic.</p>
+
+<p>There are environments and use cases where the IPA network interface
+configuration is not an issue. There could still be a DHCP server on the L2
+network that is able to assign IPs to the interfaces even if the Ironic DHCP is
+not in the same L2 network. Alternatively, users can embed static IP addresses
+or use some client tool that discovers the IP addresses by communicating with
+some other service outside the Metal3 stack.</p>
+
+<p>In this article, the focus will be on environments where DHCP is completely
+absent and the upstream OpenStack IPA is in use, without any modification
+(except for PPI use cases discussed in later sections). The goal is to
+demonstrate the out of the box functionality of the upstream
+Metal3 stack.</p>
+
+<p>Metal3’s answer to the IPA network interface configuration in a DHCP-less setup
+is that the user can supply the preprovisioning interface configuration
+on a BMH-specific basis via the BMH’s <code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code>
+spec.</p>
+
+<p>The secret which the spec refers to describes the networking for the IPA
+ramdisk (addresses, routes, bonds, VLANs and DNS), in the
+<a href="https://docs.openstack.org/nova/latest/user/metadata.html#openstack-format-metadata">OpenStack <code class="language-plaintext highlighter-rouge">network_data.json</code></a> format. It is the same format
+used for the deployed operating system’s <code class="language-plaintext highlighter-rouge">networkData</code>, so users who already
+write network data for their instances will find it familiar.</p>
+
+<p>The Bare Metal Operator (BMO) will send the content of the secret as a JSON
+payload to the relevant
+Ironic API endpoint in a very similar manner as it is done for the regular BMH
+network data secret referenced by the <code class="language-plaintext highlighter-rouge">networkData</code> field.</p>
+
+<h2 id="difference-in-preprovisioning-network-data-injection-based-on-ipa-format">Difference in preprovisioning network data injection based on IPA format</h2>
+
+<p>Unlike the regular network data, the preprovisioning network data is not sent
+over the network to IPA, because IPA most likely has no IP address and
+therefore no TCP/IP route yet. Instead, Ironic injects it into the boot ISO as
+<code class="language-plaintext highlighter-rouge">openstack/latest/network_data.json</code>.</p>
+
+<p>Whether the injection happens depends on the format of the preprovisioning
+image and the way the image is supplied to the BMH.</p>
+
+<p>By default, the preprovisioning image is IPA. Because BMO’s provisioner
+interface is extensible, non-Ironic-based provisioners might use other
+preprovisioning agents.</p>
+
+<h3 id="dynamically-generated-iso-from-a-kernelinitrd-pair">Dynamically generated ISO from a kernel+initrd pair</h3>
+
+<p>If the user doesn’t change anything related to the IPA format, the upstream
+IPA-downloader init container downloads IPA as a tar file, which is extracted
+into a kernel+initrd pair. For most users, this default pair is well suited for
+the role of a preprovisioning image.</p>
+
+<p>When IPA is supplied as a kernel+initrd pair, Ironic converts the pair into
+a single node-specific ISO as part of the boot preparation process. During this
+conversion, the preprovisioning network data is injected into the ISO image,
+well before the ISO is downloaded by the BMC.</p>
+
+<p>The data is applied inside the ramdisk by a first-boot tool. The default
+community-supported IPA ramdisk uses <a href="https://opendev.org/opendev/glean/">Glean</a>, a lightweight alternative
+to <em>cloud-init</em>. A custom ramdisk built with <em>cloud-init</em> instead works
+too, as long as the tool can consume the <code class="language-plaintext highlighter-rouge">network_data.json</code> format from a
+configuration drive. Glean is only able to handle network configuration and
+nothing more, it is not a replacement for a general-purpose first-boot
+configuration manager.</p>
+
+<p>There is no DHCP and no separate metadata service; the network config travels
+with the boot image.</p>
+
+<p>The data is supplied as a Kubernetes secret whose key is <code class="language-plaintext highlighter-rouge">networkData</code>, and
+<code class="language-plaintext highlighter-rouge">BareMetalHost</code> references it with the <code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code> field.
+The full commands and manifests are in the
+<a href="#step-by-step-provisioning-a-host-without-dhcp">step-by-step walkthrough</a>
+below.</p>
+
+<p>Preprovisioning network data is often the same configuration the user wants
+for
+the deployed operating system. If <code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code> is set but
+a separate <code class="language-plaintext highlighter-rouge">networkData</code> secret is not specified, Metal3 reuses the
+preprovisioning secret for the deployed instance as well, so the network only
+has to be configured once.</p>
+
+<h3 id="the-pre-built-generic-iso">The pre-built generic ISO</h3>
+
+<p>IPA can also be supplied as a pre-built ISO instead of a kernel+initrd
+pair. Substituting the generic kernel+initrd pair with an ISO image in Ironic’s
+global configuration is possible, but it blocks the preprovisioning network
+data injection.</p>
+
+<p>Ironic always handles ISO IPA images as externally supplied images that are
+ready to be used without any further customization. Even Ironic’s node API
+treats the two IPA formats separately, and they are configured through
+different keys in the node’s <code class="language-plaintext highlighter-rouge">driver_info</code>. A node that boots IPA from a
+kernel+initrd pair, which Ironic can turn into a node-specific ISO, looks like
+this:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"driver"</span><span class="p">:</span><span class="w"> </span><span class="s2">"redfish"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"boot_interface"</span><span class="p">:</span><span class="w"> </span><span class="s2">"redfish-virtual-media"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"driver_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"redfish_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://192.168.1.13"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"redfish_system_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/redfish/v1/Systems/1"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"deploy_kernel"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://172.22.0.2/images/ironic-python-agent.kernel"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"deploy_ramdisk"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://172.22.0.2/images/ironic-python-agent.initramfs"</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>A node that boots a ready-made IPA ISO uses the <code class="language-plaintext highlighter-rouge">deploy_iso</code> key instead:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"driver"</span><span class="p">:</span><span class="w"> </span><span class="s2">"redfish"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"boot_interface"</span><span class="p">:</span><span class="w"> </span><span class="s2">"redfish-virtual-media"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"driver_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"redfish_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://192.168.1.13"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"redfish_system_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/redfish/v1/Systems/1"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"deploy_iso"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://172.22.0.2/images/ironic-python-agent.iso"</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ironic treats the <code class="language-plaintext highlighter-rouge">deploy_iso</code> image as final: it is attached to the BMC as is,
+so there is no step where the preprovisioning network data could be injected.
+With <code class="language-plaintext highlighter-rouge">deploy_kernel</code> and <code class="language-plaintext highlighter-rouge">deploy_ramdisk</code>, Ironic builds the ISO itself and can
+add the network data during that build.</p>
+
+<h3 id="the-preprovisioningimage-resource">The PreprovisioningImage resource</h3>
+
+<p>The ISO management approach above makes it clear that users can’t rely on
+Ironic or other provisioners to customize node-specific preprovisioning ISO
+images. There is another way to customize such images though. BMO provides a
+custom resource (CR) called <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> for this specific use case.</p>
+
+<p>When BMO registers a host with the PPI support enabled, it
+automatically creates a <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> Kubernetes resource with the
+same name and namespace as the <code class="language-plaintext highlighter-rouge">BareMetalHost</code>.</p>
+
+<p>To customize the images per host, users can install a separate
+controller manager that acts as the <em>PPI’s image provider</em>. It reconciles
+the <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> resource, builds the image according to the spec,
+records the resulting <code class="language-plaintext highlighter-rouge">imageUrl</code> in the status, and marks the image <code class="language-plaintext highlighter-rouge">Ready</code>.
+A separate provider is optional: BMO includes a default image provider, described
+below, which is enough when no customized images are needed.
+A good example of a separate PPI’s image provider is the
+<a href="https://github.com/openshift/image-customization-controller">image-customization-controller</a>
+of OpenShift.</p>
+
+<p>Note that PPI also provides a status field for the kernel, meaning that a
+PPI’s image provider can build preprovisioning images both as an ISO and as a
+kernel+initrd pair.</p>
+
+<p>The upstream Metal3 project only offers the default PPI’s image provider that
+is built into BMO, and that provider does not build a customized image. It
+returns the image URLs that were preconfigured through environment variables,
+and every host gets the same URLs. With the default PPI’s image provider, the
+preprovisioning network data injection works exactly as it would with the
+PPI feature turned off. The network data referenced by the BMH’s
+<code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code> spec field is injected by Ironic only if
+IPA is provided as a kernel+initrd pair, and not when a pre-built ISO is
+used. If both an ISO and a kernel+initrd pair are configured, the default PPI’s
+image provider <a href="https://github.com/metal3-io/baremetal-operator/blob/b25fb168753c0a33352583da2c6b4592f53fd3e0/pkg/controllers/preprovisioningimage_controller.go#L227-L232">picks the ISO</a> for virtual media hosts.
+To keep the network data injection working, the <code class="language-plaintext highlighter-rouge">DEPLOY_ISO_URL</code> environment
+variable of BMO has to be left unset. The same applies when the PPI feature is
+turned off.</p>
+
+<p>Note that this <code class="language-plaintext highlighter-rouge">Ready</code> condition gates every stage that boots the
+preprovisioning image: <code class="language-plaintext highlighter-rouge">inspecting</code>, <code class="language-plaintext highlighter-rouge">preparing</code>, <code class="language-plaintext highlighter-rouge">deprovisioning</code> and
+<code class="language-plaintext highlighter-rouge">servicing</code>. BMO will not proceed with these stages until the host’s
+<code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> reports <code class="language-plaintext highlighter-rouge">Ready</code>. The exception is <code class="language-plaintext highlighter-rouge">deprovisioning</code>
+with automated cleaning disabled: BMO skips the preprovisioning image there, so
+a missing or not <code class="language-plaintext highlighter-rouge">Ready</code> image is expected and is not a problem. So if a host
+is stuck in one of the other states, for example in <code class="language-plaintext highlighter-rouge">inspecting</code>, the
+<code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> status is the
+first place to look (the step-by-step walkthrough below shows exactly how).</p>
+
+<p>When a custom PPI’s image provider is used, it can build a unique image per
+host, for example by baking the network data straight into the ISO. BMO passes
+the content of the network data secret to the provider unmodified, so a custom
+provider can interpret and embed it however it likes. Either way, the
+<code class="language-plaintext highlighter-rouge">BareMetalHost</code> API the user writes is identical. A PPI’s image provider may
+also convert the network data to a different format inside the image, so
+configuration managers that don’t follow the OpenStack network data
+conventions can be used as well.</p>
+
+<p>Putting the pieces together, the end-to-end flow is:</p>
+
+<ol>
+  <li>The user creates a network data secret and a <code class="language-plaintext highlighter-rouge">BareMetalHost</code> with a virtual
+media BMC address that references the secret in its
+<code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code> field.</li>
+  <li>BMO creates a <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> and fills out its spec, referencing the
+network data secret set in the BMH’s <code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code> field.</li>
+  <li>The PPI’s image provider returns (or builds) a ramdisk image URL and marks
+the image <code class="language-plaintext highlighter-rouge">Ready</code>.</li>
+  <li>BMO tells Ironic to boot the host from that image via Redfish virtual media.</li>
+  <li>The BMC mounts the ISO as a virtual CD-ROM; the host boots IPA with no DHCP.</li>
+  <li>IPA reads the static network configuration Metal3 supplied and brings up its
+interfaces.</li>
+  <li>IPA reaches Ironic over the configured L3 network, and inspection or
+provisioning proceeds as usual.</li>
+</ol>
+
+<h2 id="what-is-in-the-image-and-what-is-per-host">What is in the image and what is per host</h2>
+
+<p>This is the most common question from users who do not want one identical image
+for every host. This question can be answered only when the format of the
+image is taken into consideration.</p>
+
+<h3 id="when-ipa-is-a-kernelinitrd-pair">When IPA is a kernel+initrd pair</h3>
+
+<p>The base ramdisk image is shared. The IPA kernel, the initramfs or root
+filesystem, the agent itself, and the first-boot tool that applies the network
+configuration (Glean by default, or cloud-init) are built into the image ahead
+of time. In the default flow every host gets the same base image, either from
+Ironic’s global configuration or from the default PPI’s image provider, which
+hands the same fixed URLs to every host. Anything that must be code running
+inside the ramdisk, such as a custom IPA plugin or an extra service, has to be
+part of this image. Code cannot be supplied through network data.</p>
+
+<p>The network configuration is per host and delivered at boot. The
+<code class="language-plaintext highlighter-rouge">network_data.json</code> is not compiled into the shared base image. When Ironic
+boots the host over virtual media, it builds a per-host ISO and injects the
+network data into it. The first-boot tool inside the ramdisk reads the
+injected network data on start-up and applies the addresses, routes,
+bonds and VLANs.</p>
+
+<p>Every host boots the same base ramdisk, but each one gets its own network
+configuration at boot. This is why a hundred hosts can share one image URL and
+still each get a unique static IP.</p>
+
+<h3 id="when-ppi-is-involved">When PPI is involved</h3>
+
+<p>When the <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> relies on the default PPI’s image provider, the
+preprovisioning network data injection is handled the same way as with the
+PPI feature turned off, as described in the sections above.</p>
+
+<p>When a <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> is used together with a custom PPI’s image
+provider, the rule of thumb is that the preprovisioning image (IPA) and all the
+related configuration data are host-specific.</p>
+
+<h3 id="the-guiding-principle-of-the-preprovisioning-stage">The guiding principle of the preprovisioning stage</h3>
+
+<p>By default, software and behavior are part of the image, while the network
+configuration and the boot mode are set per host. Per-host kernel arguments
+are planned and will be covered in a separate post.</p>
+
+<p>Custom PPI’s image providers change this picture. They are independent
+controller managers that can be plugged into the workflow, and they can build
+a unique image for each host with anything baked in, including the network
+data itself. Each host then gets its own <code class="language-plaintext highlighter-rouge">imageUrl</code>. In the PPI model,
+everything needed to make IPA usable over L3 is baked into the image.</p>
+
+<h2 id="step-by-step-provisioning-a-host-without-dhcp">Step-by-step: provisioning a host without DHCP</h2>
+
+<p>This section walks through the process end to end, from an empty namespace to a
+<code class="language-plaintext highlighter-rouge">BareMetalHost</code> that reaches <code class="language-plaintext highlighter-rouge">available</code> without a DHCP server. It is meant to
+be followed in order to get a first host working.</p>
+
+<p>The walkthrough expects that the BMC address and the BMC credentials of the
+<code class="language-plaintext highlighter-rouge">BareMetalHost</code> are already correctly filled in by the user (including the
+BMC credentials secret referenced by <code class="language-plaintext highlighter-rouge">credentialsName</code>), so these parts are not
+explained here.</p>
+
+<p>The walkthrough covers two setups. In the first one, the PPI feature is
+disabled in BMO, and Ironic injects the network data into the ISO it builds
+from the IPA kernel+initrd pair. In the second one, the PPI feature is enabled
+and the default PPI’s image provider of BMO is used. Steps 0 to 4 are the same
+for both setups, and the differences are pointed out in Step 5 and Step 6.</p>
+
+<p>In short, a DHCP-less host needs:</p>
+
+<ul>
+  <li>a virtual media BMC address (for example <code class="language-plaintext highlighter-rouge">redfish-virtualmedia://</code> or
+<code class="language-plaintext highlighter-rouge">idrac-virtualmedia://</code>),</li>
+  <li>a network data secret referenced by the BMH’s
+<code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code> field, and</li>
+  <li>optionally, for host-specific images, the <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> support
+enabled in BMO and a PPI’s image provider that handles the network data.</li>
+</ul>
+
+<h3 id="step-0-check-the-prerequisites">Step 0: Check the prerequisites</h3>
+
+<p>Before starting, confirm the following:</p>
+
+<ul>
+  <li>The server has a BMC that supports Redfish <strong>virtual media</strong>. Generic
+Redfish, Dell iDRAC (9, and 8 with recent firmware) and HPE iLO 5+ are the
+regularly tested options. On some hardware virtual media needs an extra
+license, so verify it in the BMC web UI first.</li>
+  <li>BMO and Ironic are running in the management cluster.
+This can be checked with <code class="language-plaintext highlighter-rouge">kubectl get pods -n baremetal-operator-system</code> (the
+namespace may differ depending on the installation).</li>
+  <li>BMO is configured with an IPA kernel+initrd pair through its
+<code class="language-plaintext highlighter-rouge">DEPLOY_KERNEL_URL</code> and <code class="language-plaintext highlighter-rouge">DEPLOY_RAMDISK_URL</code> environment variables, and
+<code class="language-plaintext highlighter-rouge">DEPLOY_ISO_URL</code> is left unset. If <code class="language-plaintext highlighter-rouge">DEPLOY_ISO_URL</code> is set, BMO
+<a href="https://github.com/metal3-io/baremetal-operator/blob/b25fb168753c0a33352583da2c6b4592f53fd3e0/pkg/provisioner/ironic/ironic.go#L581-L591">prefers the pre-built ISO</a> for virtual media hosts
+and the network data cannot be injected. This applies to both setups.</li>
+  <li>The static network the ramdisk should use is known up front. This means the
+IP address, netmask, default gateway and DNS server that let the host reach
+the Ironic API over L3.</li>
+  <li>The BMC can resolve and reach the image URL that Ironic advertises, because
+the BMC, not Ironic, downloads the image. When the URL uses HTTPS, the BMC
+also has to trust Ironic’s TLS certificate. Virtual media support alone is
+not enough.</li>
+  <li>(Optional) The <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> support is enabled in BMO. This is
+needed only when the user wants to use a PPI’s image provider, for example
+to build node-specific IPA images. The feature is controlled by the
+<code class="language-plaintext highlighter-rouge">--build-preprov-image</code> BMO command-line flag and is off by default.</li>
+</ul>
+
+<p>Pick a namespace to work in. This guide uses <code class="language-plaintext highlighter-rouge">my-cluster</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="syntax"><code>kubectl create namespace my-cluster
+</code></pre></div></div>
+
+<h3 id="step-1-find-out-the-mac-address">Step 1: Find out the MAC address</h3>
+
+<p>The <code class="language-plaintext highlighter-rouge">network_data.json</code> format binds configuration to a specific NIC by its MAC
+address. If the MAC of the NIC that is cabled to the
+network Ironic lives on is already known, this step can be skipped.</p>
+
+<p>If the MAC is not known yet, the easiest way is to let Metal3 discover it.
+Enroll the
+host once with just the BMC details (no network data), let it inspect, and read
+the discovered NICs from the resulting <code class="language-plaintext highlighter-rouge">HardwareData</code> resource:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="syntax"><code>kubectl get hardwaredata <span class="nt">-n</span> my-cluster host-0 <span class="se">\</span>
+  <span class="nt">-o</span> <span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.hardware.nics}'</span> | jq <span class="nb">.</span>
+</code></pre></div></div>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="p">[</span><span class="w">
+  </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"ip"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.111.25"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"mac"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00:f8:a8:a0:d0:d2"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0x1af4 0x0001"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enp2s0"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"mac"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00:f8:a8:a0:d0:d0"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0x1af4 0x0001"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enp1s0"</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">]</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Note the <code class="language-plaintext highlighter-rouge">mac</code> of the interface that should be configured, as it is referenced
+in the next step. In a strict DHCP-less environment the first inspection also
+needs virtual media plus network data, so this step assumes that one
+inspection with DHCP available is possible, or that the MAC is already known
+from cabling records.</p>
+
+<p>In a more restrictive environment there may be no prior knowledge of the
+interfaces, no L2 connection, and no alternative DHCP server handing out IPs
+to the machines. Even then there is hope. In these scenarios the user has
+nothing more than a BMC address and BMC credentials, and the suggestion is to
+use fast inspection, which performs a limited inspection by asking the BMC’s
+Redfish API for the NIC information, among other details. Fast inspection is
+not selected automatically. Without it, BMO uses agent inspection, which boots
+IPA and cannot discover the MAC in this scenario. Enable it explicitly for
+this initial inspection by setting <code class="language-plaintext highlighter-rouge">spec.inspectionMode: fast</code> on the
+<code class="language-plaintext highlighter-rouge">BareMetalHost</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">metal3.io/v1alpha1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">BareMetalHost</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">host-0</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">my-cluster</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">inspectionMode</span><span class="pi">:</span> <span class="s">fast</span>
+  <span class="c1"># ... bmc and the rest</span>
+</code></pre></div></div>
+
+<p>Fast inspection usage information can be found
+<a href="https://github.com/metal3-io/metal3-docs/blob/main/design/baremetal-operator/out-of-band-inspection.md">here</a>.</p>
+
+<h3 id="step-2-write-the-network_datajson">Step 2: Write the network_data.json</h3>
+
+<p>Create a file named <code class="language-plaintext highlighter-rouge">host-0-network.json</code>. Start with the simplest case: one
+NIC, a static IPv4 address, a default route and a DNS server. Use the MAC
+found in the previous step.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"links"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enp1s0"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"phy"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"ethernet_mac_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00:f8:a8:a0:d0:d0"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">],</span><span class="w">
+  </span><span class="nl">"networks"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"network0"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"link"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enp1s0"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ipv4"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"ip_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.1.20"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"netmask"</span><span class="p">:</span><span class="w"> </span><span class="s2">"255.255.255.0"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"routes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+          </span><span class="nl">"network"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.0.0.0"</span><span class="p">,</span><span class="w">
+          </span><span class="nl">"netmask"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.0.0.0"</span><span class="p">,</span><span class="w">
+          </span><span class="nl">"gateway"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.1.1"</span><span class="w">
+        </span><span class="p">}</span><span class="w">
+      </span><span class="p">]</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">],</span><span class="w">
+  </span><span class="nl">"services"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"dns"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8.8.8.8"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Three things to keep straight in this format:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">links</code> describe physical or virtual devices. Each physical <code class="language-plaintext highlighter-rouge">link</code> is matched
+to real hardware through <code class="language-plaintext highlighter-rouge">ethernet_mac_address</code>. The <code class="language-plaintext highlighter-rouge">id</code> is only an
+identifier used to reference the link from other parts of the file (for
+example from <code class="language-plaintext highlighter-rouge">networks</code>, <code class="language-plaintext highlighter-rouge">bond_links</code> or <code class="language-plaintext highlighter-rouge">vlan_link</code>); it is not used to
+rename the physical interface. Both Glean and cloud-init keep the name the
+kernel gave the NIC with the matching MAC, and name VLAN interfaces as
+<code class="language-plaintext highlighter-rouge">&lt;parent&gt;.&lt;vlan_id&gt;</code>. The exception is bonds: Glean uses the bond link’s
+<code class="language-plaintext highlighter-rouge">id</code> as the bond interface name, while cloud-init generates its own name
+(such as <code class="language-plaintext highlighter-rouge">bond0</code>).</li>
+  <li><code class="language-plaintext highlighter-rouge">networks</code> describe L3 configuration and attach to a <code class="language-plaintext highlighter-rouge">link</code> through the <code class="language-plaintext highlighter-rouge">link</code>
+field. Use <code class="language-plaintext highlighter-rouge">"type": "ipv4"</code> for a static address (as above) or
+<code class="language-plaintext highlighter-rouge">"type": "ipv4_dhcp"</code> if that particular interface should still use DHCP.</li>
+  <li><code class="language-plaintext highlighter-rouge">services</code> are global helpers such as DNS servers.</li>
+</ul>
+
+<p>If the provisioning traffic runs over a <strong>bonded</strong> pair of NICs on a <strong>tagged
+VLAN</strong>, a common reason to use this feature, the same file grows into something
+like this:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"links"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eth0"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"phy"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"ethernet_mac_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00:f8:a8:a0:d0:d0"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eth1"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"phy"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"ethernet_mac_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00:f8:a8:a0:d0:d2"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bond0"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bond"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"ethernet_mac_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"00:f8:a8:a0:d0:d0"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"bond_links"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"eth0"</span><span class="p">,</span><span class="w"> </span><span class="s2">"eth1"</span><span class="p">],</span><span class="w">
+      </span><span class="nl">"bond_mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"802.3ad"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"bond_xmit_hash_policy"</span><span class="p">:</span><span class="w"> </span><span class="s2">"layer3+4"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vlan100"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vlan"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"vlan_link"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bond0"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"vlan_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">],</span><span class="w">
+  </span><span class="nl">"networks"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"provisioning"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"link"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vlan100"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ipv4"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"ip_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.1.20"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"netmask"</span><span class="p">:</span><span class="w"> </span><span class="s2">"255.255.255.0"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"routes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+          </span><span class="nl">"network"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.0.0.0"</span><span class="p">,</span><span class="w">
+          </span><span class="nl">"netmask"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.0.0.0"</span><span class="p">,</span><span class="w">
+          </span><span class="nl">"gateway"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.1.1"</span><span class="w">
+        </span><span class="p">}</span><span class="w">
+      </span><span class="p">]</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">],</span><span class="w">
+  </span><span class="nl">"services"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"dns"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8.8.8.8"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>This is exactly the kind of setup that plain PXE plus DHCP cannot handle during
+provisioning, because PXE on most hardware needs untagged VLAN and supplies its
+address over DHCP.</p>
+
+<p>Two things to note about bonds. First, the <code class="language-plaintext highlighter-rouge">bond</code> link needs an
+<code class="language-plaintext highlighter-rouge">ethernet_mac_address</code> of its own (Glean uses it as the bond’s address); set it
+to one of the member MACs. Second, Glean does not handle <code class="language-plaintext highlighter-rouge">bond_mode</code>,
+<code class="language-plaintext highlighter-rouge">bond_xmit_hash_policy</code> and the other bond options consistently across
+different Linux distributions, so verify the resulting bond configuration in
+the ramdisk, and configure the switch side accordingly for the expected mode.</p>
+
+<h3 id="step-3-create-the-network-data-secret">Step 3: Create the network data secret</h3>
+
+<p>Turn the file into a secret. The key inside the secret <strong>must</strong> be <code class="language-plaintext highlighter-rouge">networkData</code>
+or Metal3 will not find it:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="syntax"><code>kubectl create secret generic host-0-preprov-networkdata <span class="se">\</span>
+  <span class="nt">-n</span> my-cluster <span class="se">\</span>
+  <span class="nt">--from-file</span><span class="o">=</span><span class="nv">networkData</span><span class="o">=</span>host-0-network.json
+</code></pre></div></div>
+
+<p>Verify it was created with the right key:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="syntax"><code>kubectl get secret host-0-preprov-networkdata <span class="nt">-n</span> my-cluster <span class="se">\</span>
+  <span class="nt">-o</span> <span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.networkData}'</span> | <span class="nb">base64</span> <span class="nt">-d</span> | jq <span class="nb">.</span>
+</code></pre></div></div>
+
+<h3 id="step-4-write-and-apply-the-baremetalhost">Step 4: Write and apply the BareMetalHost</h3>
+
+<p>The two fields that make this a DHCP-less flow are the virtual media BMC
+<code class="language-plaintext highlighter-rouge">address</code> and <code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">metal3.io/v1alpha1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">BareMetalHost</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">host-0</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">my-cluster</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">online</span><span class="pi">:</span> <span class="no">true</span>
+  <span class="na">bootMode</span><span class="pi">:</span> <span class="s">UEFI</span>
+  <span class="na">bootMACAddress</span><span class="pi">:</span> <span class="s">80:c1:6e:7a:e8:10</span>
+  <span class="na">bmc</span><span class="pi">:</span>
+    <span class="na">address</span><span class="pi">:</span> <span class="s">redfish-virtualmedia://192.168.1.13/redfish/v1/Systems/1</span>
+    <span class="na">credentialsName</span><span class="pi">:</span> <span class="s">host-0-bmc</span>
+    <span class="na">disableCertificateVerification</span><span class="pi">:</span> <span class="no">true</span>
+  <span class="na">preprovisioningNetworkDataName</span><span class="pi">:</span> <span class="s">host-0-preprov-networkdata</span>
+</code></pre></div></div>
+
+<p>A few notes on the fields:</p>
+
+<ul>
+  <li>Use <code class="language-plaintext highlighter-rouge">idrac-virtualmedia://</code> instead of <code class="language-plaintext highlighter-rouge">redfish-virtualmedia://</code> for Dell
+hardware, and set the correct <code class="language-plaintext highlighter-rouge">&lt;systemID&gt;</code> for the vendor
+(<code class="language-plaintext highlighter-rouge">/redfish/v1/Systems/System.Embedded.1</code> on Dell, <code class="language-plaintext highlighter-rouge">/redfish/v1/Systems/1</code> on
+many others).</li>
+  <li><code class="language-plaintext highlighter-rouge">bootMACAddress</code> is the MAC used to identify the host during boot. It is not
+necessarily the same NIC that is configured in <code class="language-plaintext highlighter-rouge">network_data.json</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">disableCertificateVerification: true</code> is convenient in a lab where the BMC
+uses a self-signed certificate. In production, provision a trusted certificate
+and drop this line.</li>
+  <li>Because we set <code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code> but no separate <code class="language-plaintext highlighter-rouge">networkData</code>,
+Metal3 will reuse this same secret to configure the deployed operating system
+later. If a different network is needed for the final OS, add a <code class="language-plaintext highlighter-rouge">networkData</code>
+secret reference as well.</li>
+</ul>
+
+<p>Save this manifest into a file and apply it:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="syntax"><code>kubectl apply <span class="nt">-f</span> host-0.yaml
+</code></pre></div></div>
+
+<h3 id="step-5-watch-it-come-up">Step 5: Watch it come up</h3>
+
+<p>Watch the host move through its states. With virtual media and preprovisioning
+network data configured, the host should go through <code class="language-plaintext highlighter-rouge">registering</code> and
+<code class="language-plaintext highlighter-rouge">inspecting</code> and land on <code class="language-plaintext highlighter-rouge">available</code>, all without a DHCP server. This part
+looks the same in both setups:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="syntax"><code>kubectl get bmh <span class="nt">-n</span> my-cluster <span class="nt">-w</span>
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="syntax"><code>NAME     STATE          CONSUMER   ONLINE   ERROR   AGE
+host-0   registering               true             20s
+host-0   inspecting                true             45s
+host-0   available                 true             3m
+</code></pre></div></div>
+
+<h4 id="without-the-ppi-feature">Without the PPI feature</h4>
+
+<p>When the PPI feature is disabled, BMO does not create a <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code>,
+so the <code class="language-plaintext highlighter-rouge">BareMetalHost</code> is the resource to check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="syntax"><code>kubectl get bmh host-0 <span class="nt">-n</span> my-cluster <span class="nt">-o</span> json | jq <span class="s1">'.status |
+  {operationalStatus, errorMessage, provisioning: (.provisioning | {state, ID, bootMode})}'</span>
+</code></pre></div></div>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"operationalStatus"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OK"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"errorMessage"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"provisioning"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"inspecting"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"ID"</span><span class="p">:</span><span class="w"> </span><span class="s2">"4a1b2c3d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"bootMode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UEFI"</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">ID</code> is the UUID of the Ironic node that belongs to this host, and an empty
+<code class="language-plaintext highlighter-rouge">errorMessage</code> means that BMO has not hit any problem so far. Looking up the
+<code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> confirms that the PPI feature is indeed off:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="syntax"><code>kubectl get preprovisioningimage host-0 <span class="nt">-n</span> my-cluster
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="syntax"><code>Error from server (NotFound): preprovisioningimages.metal3.io "host-0" not found
+</code></pre></div></div>
+
+<h4 id="with-the-ppi-feature-and-the-default-ppis-image-provider">With the PPI feature and the default PPI’s image provider</h4>
+
+<p>When the PPI feature is enabled, BMO creates a <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> for the
+host during registration. It shares the host’s name and namespace:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="syntax"><code>kubectl get preprovisioningimage host-0 <span class="nt">-n</span> my-cluster
+kubectl get preprovisioningimage host-0 <span class="nt">-n</span> my-cluster <span class="se">\</span>
+  <span class="nt">-o</span> <span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status}'</span> | jq <span class="nb">.</span>
+</code></pre></div></div>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="syntax"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"architecture"</span><span class="p">:</span><span class="w"> </span><span class="s2">"x86_64"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"initrd"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"imageUrl"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://172.22.0.2/images/ironic-python-agent.initramfs"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"kernelUrl"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://172.22.0.2/images/ironic-python-agent.kernel"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"networkData"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"host-0-preprov-networkdata"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12345"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w"> </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Ready"</span><span class="p">,</span><span class="w"> </span><span class="nl">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"True"</span><span class="w"> </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w"> </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Error"</span><span class="p">,</span><span class="w"> </span><span class="nl">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="w"> </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>There are two lines to check. The first one is the <code class="language-plaintext highlighter-rouge">Ready</code> condition. BMO
+cannot complete inspection until this image reports <code class="language-plaintext highlighter-rouge">Ready</code>, so if the host is
+stuck in <code class="language-plaintext highlighter-rouge">inspecting</code>, the <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> status is the first place to
+look.
+The second one is the <code class="language-plaintext highlighter-rouge">format</code>, which has to be <code class="language-plaintext highlighter-rouge">initrd</code>. Ironic builds the
+node-specific ISO from this kernel+initrd pair and injects the network data into
+it. If the <code class="language-plaintext highlighter-rouge">format</code> is <code class="language-plaintext highlighter-rouge">iso</code>, the default PPI’s image provider hands out the
+pre-built ISO from <code class="language-plaintext highlighter-rouge">DEPLOY_ISO_URL</code>, and the network data is not injected.</p>
+
+<h3 id="step-6-troubleshoot-if-it-gets-stuck">Step 6: Troubleshoot if it gets stuck</h3>
+
+<p>If the host does not reach <code class="language-plaintext highlighter-rouge">available</code>, work through these in order. Most
+DHCP-less problems fall into one of these categories:</p>
+
+<ul>
+  <li><strong>No <code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> appears (PPI setup only).</strong> The PPI feature is
+probably not enabled in BMO. Check that BMO runs with the
+<code class="language-plaintext highlighter-rouge">--build-preprov-image</code> flag.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> exists but is not <code class="language-plaintext highlighter-rouge">Ready</code> (PPI setup only).</strong> Read
+its <code class="language-plaintext highlighter-rouge">Error</code> condition and the logs of the PPI’s image provider (for the
+default PPI’s image provider, these are the BMO logs). The image build or the
+URL it points at is the problem, not the network data yet.</li>
+  <li><strong>The host boots but never talks to Ironic.</strong> In both setups, first make sure
+that IPA is supplied as a kernel+initrd pair (<code class="language-plaintext highlighter-rouge">DEPLOY_ISO_URL</code> is unset, and
+in the PPI setup the <code class="language-plaintext highlighter-rouge">format</code> is <code class="language-plaintext highlighter-rouge">initrd</code>), because a pre-built ISO gets no
+network data. After that, the cause is usually the <code class="language-plaintext highlighter-rouge">network_data.json</code>.
+Check that <code class="language-plaintext highlighter-rouge">ethernet_mac_address</code> matches the NIC cabled to the Ironic
+network, that the gateway is reachable, and that DNS resolves. A wrong MAC
+means the configuration applies to no interface.</li>
+  <li>
+    <p><strong>BMC errors during registration.</strong> Inspect the host events and status:</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="syntax"><code>kubectl describe bmh host-0 <span class="nt">-n</span> my-cluster
+kubectl get bmh host-0 <span class="nt">-n</span> my-cluster <span class="nt">-o</span> <span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.errorMessage}'</span>
+</code></pre></div>    </div>
+
+    <p>Certificate and licensing errors from the BMC show up here. On a lab BMC with
+a self-signed certificate, make sure <code class="language-plaintext highlighter-rouge">disableCertificateVerification: true</code> is
+set.</p>
+  </li>
+</ul>
+
+<p>Once the host is <code class="language-plaintext highlighter-rouge">available</code>, it has inspected and is ready to be provisioned
+like any other Metal3 host, with no DHCP involved. Provisioning it with an
+operating system image, and driving it through Cluster API, works the same as in
+the standard flow.</p>
+
+<h2 id="summary">Summary</h2>
+
+<p>DHCP-less provisioning comes down to three features working together. Redfish
+virtual media delivers the boot image out of band through the BMC, so DHCP or
+an untagged provisioning VLAN is no longer needed to start the deploy ramdisk.</p>
+
+<p>The second feature is the preprovisioning network data, delivered through
+either the BMH’s <code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code> spec field or via the
+<code class="language-plaintext highlighter-rouge">PreprovisioningImage</code> CR, depending on the use case. By default the
+preprovisioning network data is applied by Glean from the ISO.</p>
+
+<p>The third feature is the PPI itself. When deeper node-specific preprovisioning
+image customizations are needed, the PPI/IPA is built by a custom PPI’s image
+provider based on the spec of the node-specific PPI CR. Such a provider can
+convert the network data to a format that is not compatible with the OpenStack
+network data format. It can also install additional software or build any kind
+of PPI/IPA that the user needs.</p>
+
+<p>In any case, the goal is to set the ramdisk’s static network configuration so
+that it can reach Ironic. The base ramdisk image can be shared across hosts,
+while the network configuration and the boot mode are always set per host.</p>
+
+<p>If custom PPI/IPA builds are not needed, setting a virtual media BMC
+address and a <code class="language-plaintext highlighter-rouge">preprovisioningNetworkDataName</code> on the <code class="language-plaintext highlighter-rouge">BareMetalHost</code> is
+enough, and Metal3 handles the rest.</p>
+
+<p>This flow fits environments where DHCP is not available, such as regulated data
+centers, L3-segmented fabrics, or setups that require static addressing. Users
+who try it are encouraged to share their experience with the community, either
+in the <code class="language-plaintext highlighter-rouge">#cluster-api-baremetal</code> channel on the <a href="https://kubernetes.slack.com">Kubernetes Slack</a> or at
+the weekly Metal3 community meetings.</p>
+
+<p>For reference documentation, see
+<a href="https://book.metal3.io/bmo/advanced_instance_customization">advanced instance customization</a> and
+<a href="https://book.metal3.io/bmo/supported_hardware">supported hardware</a> in the Metal3 user guide.</p>
+
+
+</article>
+<nav class="mk-pagination">
+        
+          <a class="mk-pagination__page mk-pagination__page--prev" href="/blog/2026/09/17/release-1-14.html" aria-label="previous page">
+                <?xml version="1.0" encoding="UTF-8"?>
+                <svg enable-background="new 0 0 398.7 320.1" version="1.1" viewBox="0 0 398.7 320.1" xml:space="preserve" xmlns="http://www.w3.org/2000/svg">
+                <path d="m199 143.1l136-136c9.4-9.4 24.6-9.4 33.9 0l22.6 22.6c9.4 9.4 9.4 24.6 0 33.9l-96.3 96.5 96.4 96.4c9.4 9.4 9.4 24.6 0 33.9l-22.6 22.6c-9.4 9.4-24.6 9.4-33.9 0l-136-136c-9.5-9.3-9.5-24.6-0.1-33.9zm-192 34l136 136c9.4 9.4 24.6 9.4 33.9 0l22.6-22.6c9.4-9.4 9.4-24.6 0-33.9l-96.3-96.5 96.4-96.4c9.4-9.4 9.4-24.6 0-33.9l-22.6-22.7c-9.4-9.4-24.6-9.4-33.9 0l-136 136c-9.5 9.3-9.5 24.6-0.1 34z"/>
+                </svg>
+          </a>
+        
+        
+          <a class="mk-pagination__page mk-pagination__page--next" href="/blog/2026/11/26/kubeCon-summary-report.html" aria-label="next page">
+                <?xml version="1.0" encoding="UTF-8"?>
+                <svg enable-background="new 0 0 398.6 320.1" version="1.1" viewBox="0 0 398.6 320.1" xml:space="preserve" xmlns="http://www.w3.org/2000/svg">
+                <path d="m199.6 177.1l-136 136c-9.4 9.4-24.6 9.4-33.9 0l-22.6-22.7c-9.4-9.4-9.4-24.6 0-33.9l96.4-96.4-96.5-96.3c-9.4-9.4-9.4-24.6 0-33.9l22.6-22.8c9.4-9.4 24.6-9.4 33.9 0l136 136c9.4 9.3 9.4 24.6 0.1 34zm191.9-34l-136-136c-9.4-9.4-24.6-9.4-33.9 0l-22.6 22.5c-9.4 9.4-9.4 24.6 0 33.9l96.4 96.4-96.4 96.4c-9.4 9.4-9.4 24.6 0 33.9l22.6 22.6c9.4 9.4 24.6 9.4 33.9 0l136-136c9.4-9.2 9.4-24.4 0-33.7z"/>
+                </svg>
+          </a>
+        
+</nav>
+
+        <aside class="mk-blog__categories mk-main__aside">
+    <header class="mk-main__header">
+            <h2 class="mk-heading mk-heading--xl mk-m-border">Related entries</h2>
+    </header>
+    <ul class="mk-blog__related-entries">
+
+        
+        
+        
+        
+            
+            
+            
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+              <li class="mk-blog__related-entries__item"><a class="mk-blog__related-entries__link" href="/blog/2026/02/01/Deploying_OCI_Images_with_Custom_IPA_Hardware_Manager.html">Deploying OCI Container Images to Bare Metal with a Custom IPA Hardware Manager</a></li>
+              
+              
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+              <li class="mk-blog__related-entries__item"><a class="mk-blog__related-entries__link" href="/blog/2024/10/24/Scaling-Kubernetes-with-Metal3-on-Fake-Node.html">Scaling Kubernetes with Metal3: Simulating 1000 Clusters with Fake Ironic Agents</a></li>
+              
+              
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+              <li class="mk-blog__related-entries__item"><a class="mk-blog__related-entries__link" href="/blog/2024/01/18/How_to_run_Metal3_website_locally_with_Jekyll.html">How to run Metal3 website locally with Jekyll</a></li>
+              
+              
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+          
+            
+            
+            
+            
+              <li class="mk-blog__related-entries__item"><a class="mk-blog__related-entries__link" href="/blog/2021/05/05/Pivoting.html">Metal3 Introduces Pivoting</a></li>
+              
+              
+                
+    </ul>
+
+</aside>
+
+    </main>
+<!-- Root element of PhotoSwipe. Must have class pswp. -->
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+    <!-- Background of PhotoSwipe.
+         It's a separate element as animating opacity is faster than rgba(). -->
+    <div class="pswp__bg"></div>
+    <!-- Slides wrapper with overflow:hidden. -->
+    <div class="pswp__scroll-wrap">
+        <!-- Container that holds slides.
+            PhotoSwipe keeps only 3 of them in the DOM to save memory.
+            Don't modify these 3 pswp__item elements, data is added later on. -->
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
+        <div class="pswp__ui pswp__ui--hidden">
+            <div class="pswp__top-bar">
+                <!--  Controls are self-explanatory. Order can be changed. -->
+                <div class="pswp__counter"></div>
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+                <button class="pswp__button pswp__button--share" title="Share"></button>
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+                <!-- Preloader demo https://codepen.io/dimsemenov/pen/yyBWoR -->
+                <!-- element will get class pswp__preloader--active when preloader is running -->
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                      <div class="pswp__preloader__cut">
+                        <div class="pswp__preloader__donut"></div>
+                      </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/assets/js/photoswipe-page.js">
+</script>
+
+</main>
+<footer class="mk-main-footer">
+  <div>
+    <div class="mk-cncf-footer">
+      <p>We are a <a href="https://cncf.io/">Cloud Native Computing Foundation</a> incubating project.</p>
+      <p><img id= "cncf-image" src="/assets/images/cncf-color.png"/></p>
+      <p>Copyright 2026 The Metal³ Contributors - <a href="/privacy-statement.html">Privacy Statement</a></p>
+      <p><strong>Copyright 2026 Metal³, a Series of LF Projects, LLC</strong></p>
+      <p><strong>For website terms of use, trademark policy and other project policies please see <a href="https://lfprojects.org/policies/">lfprojects.org/policies/</a>.</strong></p>
+    </div>
+      <div class="mk-icons-footer">
+        <p>
+<!--           <a href="https://twitter.com/metal3_io" aria-label="Visit us on Twitter">
+            <i class="fab fa-twitter fa-lg"></i>
+          </a> -->
+          <a href="https://kubernetes.slack.com/messages/CHD49TLE7" data-placement="top" title="Join our Slack channel">
+            <i class="fab fa-slack fa-lg"></i>
+          </a>
+          <a href="https://github.com/metal3-io" aria-label="View our repo on GitHub">
+            <i class="fab fa-github fa-lg"></i>
+          </a>
+          <a href="https://groups.google.com/g/metal3-dev" aria-label="Send us an email">
+            <i class="fas fa-envelope fa-lg"></i>
+          </a>
+          <a href="https://www.youtube.com/channel/UC_xneeYbo-Dl4g-U78xW15g/videos" aria-label="See our YouTube channel">
+            <i class="fab fa-youtube fa-lg"></i>
+          </a>
+        </p>
+      </div>
+  </div>
+</footer>
+</div><!--wrapper-->
+<script>
+var toggle = document.querySelector('#toggle');
+var menu = document.querySelector('#main_nav');
+var menuItems = document.querySelectorAll('#main_nav li a');
+
+toggle.addEventListener('click', function(){
+if (menu.classList.contains('is-active')) {
+  this.setAttribute('aria-expanded', 'false');
+  menu.classList.remove('is-active');
+} else {
+  menu.classList.add('is-active');
+  this.setAttribute('aria-expanded', 'true');
+  //menuItems[0].focus();
+}
+});
+</script>
+    <script src="/assets/js/copy.js"></script>
+    <!-- This comes from DTM/DPAL and must be latest entry in body-->
+<script>
+  let pageLocation = window.location.href
+  let footerIcons = document.querySelector(".mk-icons-footer")
+
+  if(pageLocation.includes("community-resources.html")){
+    footerIcons.style.display = "none"
+  }else {null}
+
+</script>
+    <script type="text/javascript">
+        if (("undefined" !== typeof _satellite) && ("function" === typeof _satellite.pageBottom)) {
+            _satellite.pageBottom();
+        }
+    </script>
+</body>
+</html>
+
